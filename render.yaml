@@ -1,0 +1,65 @@
+# Render Blueprint for the public UI, Django API, and relational database.
+# The free Postgres plan expires 30 days after creation; use a paid plan if
+# the database must remain available beyond the evaluation window.
+services:
+  - type: web
+    name: warehouse-management-api
+    runtime: python
+    repo: https://github.com/ThePranav7/warehouse-management-api
+    branch: main
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    initialDeployHook: python manage.py seed_demo
+    healthCheckPath: /health/
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: warehouse-management-db
+          property: connectionString
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        fromService:
+          type: web
+          name: warehouse-management-api
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: CORS_ALLOWED_ORIGINS
+        fromService:
+          type: web
+          name: warehouse-management-ui
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: EVAL_ADMIN_USERNAME
+        value: demo_admin
+      - key: EVAL_ADMIN_PASSWORD
+        generateValue: true
+      - key: EVAL_AUDITOR_USERNAME
+        value: demo_auditor
+      - key: EVAL_AUDITOR_PASSWORD
+        generateValue: true
+      - key: EVAL_TECHNICIAN_USERNAME
+        value: demo_technician
+      - key: EVAL_TECHNICIAN_PASSWORD
+        generateValue: true
+
+  - type: web
+    name: warehouse-management-ui
+    runtime: static
+    repo: https://github.com/ThePranav7/warehouse-management-ui
+    branch: main
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: warehouse-management-api
+          envVarKey: RENDER_EXTERNAL_URL
+
+databases:
+  - name: warehouse-management-db
+    plan: free
+    databaseName: warehouse_management
+    user: warehouse_management
