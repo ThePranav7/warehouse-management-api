@@ -64,7 +64,7 @@ For hosted operation, use a persistent database and keep the secret key and demo
 
 ## Hosted preview setup
 
-This repository includes `render.yaml`, a Render Blueprint that connects this Django API to the public UI repository and a PostgreSQL database. In Render, create a Blueprint from this repository to provision the three services. The UI root URL is also the browser login page.
+This repository includes `render.yaml`, a Render Blueprint that connects this Django API to the public UI repository and a PostgreSQL database. [Open the Blueprint setup in Render](https://render.com/deploy?repo=https://github.com/ThePranav7/warehouse-management-api) to review and deploy the three services. The UI root URL is also the browser login page.
 
 The Blueprint generates the Django secret and the three demo passwords as private service environment values; none are stored in GitHub. The usernames are `demo_admin`, `demo_auditor`, and `demo_technician`. Free Render Postgres expires 30 days after creation, so this setup is for a 30-day evaluation window; a longer-lived deployment needs a persistent database plan. Free web services can sleep when idle and take time to wake.
 
