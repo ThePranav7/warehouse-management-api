@@ -14,11 +14,15 @@ if not DEBUG and SECRET_KEY in {
 }:
     raise RuntimeError("Set DJANGO_SECRET_KEY before starting with DJANGO_DEBUG=false.")
 
-ALLOWED_HOSTS = [
+allowed_hosts = [
     host.strip()
     for host in os.getenv("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
     if host.strip()
 ]
+render_external_hostname = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if render_external_hostname:
+    allowed_hosts.append(render_external_hostname)
+ALLOWED_HOSTS = list(dict.fromkeys(allowed_hosts))
 
 INSTALLED_APPS = [
     "django.contrib.admin",
